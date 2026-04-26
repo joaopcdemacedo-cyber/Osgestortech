@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>TechGestor - Assistência Técnica</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.canvasjs.com/canvasjs.min.js"></script>
+  <style>
+    /* ===== ESTILOS (mesmos do código anterior) ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { background: #0a0f1e; color: #eef2ff; }
+    :root { --primary: #1e3a8a; --primary-dark: #0f2b5e; --primary-light: #3b82f6; --bg-dark: #0b1120; --card-bg: #111827; --border: #1f2937; --text-muted: #9ca3af; --danger: #ef4444; --whatsapp: #25D366; --success: #10b981; --warning: #f59e0b; }
+    .login-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #0a0f1e 0%, #0b1120 100%); }
+    .login-card { background: #111827; padding: 2rem; border-radius: 2rem; width: 90%; max-width: 400px; box-shadow: 0 25px 45px rgba(0,0,0,0.5); border: 1px solid #1f2937; }
+    .login-card h2 { text-align: center; margin-bottom: 1.5rem; color: #3b82f6; }
+    .input-group { margin-bottom: 1.2rem; }
+    .input-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+    .input-group input { width: 100%; padding: 0.75rem; border-radius: 0.75rem; background: #1e293b; border: 1px solid #1f2937; color: white; outline: none; }
+    button { background: #3b82f6; border: none; padding: 0.75rem 1.5rem; border-radius: 2rem; font-weight: bold; color: white; cursor: pointer; transition: 0.2s; width: 100%; }
+    button:hover { background: #1e3a8a; }
+    .app { display: none; }
+    .app-container { display: flex; min-height: 100vh; }
+    .sidebar { width: 280px; background: #0f172a; border-right: 1px solid #1f2937; padding: 1.5rem; position: fixed; height: 100vh; overflow-y: auto; }
+    .logo { font-size: 1.6rem; font-weight: bold; margin-bottom: 2rem; color: #3b82f6; text-align: center; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin: 8px 0; border-radius: 1rem; cursor: pointer; transition: 0.2s; color: #9ca3af; }
+    .nav-item i { width: 24px; }
+    .nav-item.active, .nav-item:hover { background: #0f2b5e; color: white; }
+    .main-content { margin-left: 280px; flex: 1; padding: 1.5rem; background: #0b1120; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+    .title-section { display: flex; align-items: center; gap: 1rem; }
+    .btn-back { width: auto; background: #475569; padding: 0.4rem 1rem; font-size: 0.9rem; }
+    .btn-back:hover { background: #334155; }
+    .user-info { background: #111827; padding: 0.5rem 1rem; border-radius: 2rem; font-size: 0.9rem; }
+    .logout-btn { width: auto; background: #ef4444; padding: 0.5rem 1rem; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .card { background: #111827; border-radius: 1.5rem; padding: 1.2rem; border: 1px solid #1f2937; }
+    .card h3 { font-size: 1rem; color: #9ca3af; }
+    .card .value { font-size: 2rem; font-weight: bold; margin-top: 0.5rem; }
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid #1f2937; }
+    .btn-small { width: auto; padding: 0.3rem 0.7rem; font-size: 0.8rem; margin-right: 5px; background: #2d3a5e; display: inline-block; }
+    .btn-danger { background: #ef4444; }
+    .btn-whatsapp { background: #25D366; }
+    .btn-success { background: #10b981; }
+    .btn-warning { background: #f59e0b; }
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000; }
+    .modal-content { background: #111827; border-radius: 1.5rem; padding: 2rem; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+    .modal-large { max-width: 800px; }
+    .form-row { margin-bottom: 1rem; }
+    .form-row label { display: block; margin-bottom: 0.3rem; font-weight: 500; }
+    .form-row input, .form-row select, .form-row textarea { width: 100%; padding: 0.6rem; border-radius: 0.75rem; background: #1e293b; border: 1px solid #1f2937; color: white; }
+    .checklist-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.5rem; background: #0f172a; padding: 0.8rem; border-radius: 1rem; }
+    .checklist-item { display: flex; align-items: center; gap: 0.5rem; }
+    .modal-buttons { display: flex; gap: 1rem; margin-top: 1.5rem; }
+    .btn-cancel { background: #475569; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; border-bottom: 1px solid #1f2937; }
+    .cart-total { font-size: 1.2rem; font-weight: bold; text-align: right; margin-top: 1rem; padding-top: 0.5rem; border-top: 2px solid #3b82f6; }
+    .signature-pad { border: 2px dashed #3b82f6; border-radius: 1rem; background: white; touch-action: none; cursor: crosshair; margin-top: 0.5rem; }
+    .signature-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+    .print-document { font-family: 'Times New Roman', serif; background: white; color: black; padding: 1.5rem; max-width: 800px; margin: 0 auto; }
+    .logo-print { max-width: 120px; max-height: 80px; object-fit: contain; margin-bottom: 10px; }
+    .company-info { text-align: center; margin-bottom: 20px; border-bottom: 1px solid #ccc; padding-bottom: 10px; }
+    @media print { body * { visibility: hidden; } .print-area, .print-area * { visibility: visible; } .print-area { position: absolute; top: 0; left: 0; width: 100%; } .no-print { display: none; } }
+    .filter-bar { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: flex-end; }
+    .filter-bar .form-row { flex: 1; margin-bottom: 0; }
+    .logo-preview { max-width: 100px; max-height: 80px; margin-top: 5px; border-radius: 8px; }
+    @media (max-width: 768px) { .sidebar { width: 100%; position: relative; height: auto; } .main-content { margin-left: 0; } .app-container { flex-direction: column; } }
+  </style>
+</head>
+<body>
+<div id="loginScreen" class="login-container">
+  <div class="login-card">
+    <h2><i class="fas fa-mobile-alt"></i> TechGestor</h2>
+    <div class="input-group"><label>Usuário</label><input type="text" id="loginUser" placeholder="admin"></div>
+    <div class="input-group"><label>Senha</label><input type="password" id="loginPass" placeholder="****"></div>
+    <button id="loginBtn">Entrar</button>
+    <p style="text-align:center; margin-top:1rem; font-size:0.8rem;">admin/admin123 | gerente/gerente123 | tecnico/tecnico123</p>
+  </div>
+</div>
+
+<div id="app" class="app">
+  <div class="app-container">
+    <div class="sidebar"><div class="logo"><i class="fas fa-tools"></i> TechGestor</div><div id="menu"></div></div>
+    <div class="main-content">
+      <div class="header">
+        <div class="title-section">
+          <button id="btnVoltar" class="btn-back" style="display: none;"><i class="fas fa-arrow-left"></i> Voltar</button>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div>
+          <span class="user-info" id="userInfo"></span>
+          <button class="logout-btn" id="logoutBtn">Sair</button>
+        </div>
+      </div>
+      <div id="content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal OS (com garantia específica e aceite) -->
+<div id="modalOs" class="modal">
+  <div class="modal-content">
+    <h3 id="modalOsTitle">Nova OS</h3>
+    <input type="hidden" id="osId">
+    <div class="form-row"><label>Cliente</label><select id="osCliente"></select></div>
+    <div class="form-row"><label>Data</label><input type="date" id="osData"></div>
+    <div class="form-row"><label>Status</label><select id="osStatus"><option>Aberta</option><option>Em andamento</option><option>Concluída</option></select></div>
+    <div class="form-row"><label>Valor (R$)</label><input type="number" id="osValor" step="0.01"></div>
+    <div class="form-row"><label>Checklist</label><div id="checklistOs" class="checklist-grid"></div></div>
+    <div class="form-row"><label>Termos de Garantia (específicos desta OS)</label><textarea id="osGarantia" rows="3" placeholder="Deixe em branco para usar o termo padrão da empresa"></textarea></div>
+    <div class="form-row"><label><input type="checkbox" id="osAceiteGarantia"> Cliente declara estar ciente e concorda com os termos de garantia acima</label></div>
+    <div class="modal-buttons"><button id="saveOsBtn">Salvar</button><button id="cancelOsBtn" class="btn-cancel">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Demais modais (usuário, PDV, pagamento, config empresa, impressões) -->
+<div id="modalUser" class="modal"><div class="modal-content"><h3 id="modalUserTitle">Usuário</h3><input type="hidden" id="userId"><div class="form-row"><label>Login</label><input id="userLogin"></div><div class="form-row"><label>Senha</label><input type="password" id="userPass"></div><div class="form-row"><label>Perfil</label><select id="userPerfil"><option>admin</option><option>gerente</option><option>tecnico</option></select></div><div class="modal-buttons"><button id="saveUserBtn">Salvar</button><button id="cancelUserBtn" class="btn-cancel">Cancelar</button></div></div></div>
+<div id="modalPdv" class="modal"><div class="modal-content modal-large"><h3><i class="fas fa-shopping-cart"></i> Ponto de Venda</h3><div class="form-row product-select"><label>Adicionar Produto</label><select id="pdvProdutoSelect"></select><div style="display:flex; gap:0.5rem; margin-top:0.5rem;"><input type="number" id="pdvQuantidade" value="1" min="1" style="flex:1"><button id="addToCartBtn" class="btn-small" style="width:auto;">+ Adicionar</button></div></div><div class="form-row"><label>Cliente</label><select id="pdvCliente"></select></div><div id="cartItems" style="max-height:300px; overflow-y:auto; margin:1rem 0;"></div><div class="cart-total" id="cartTotal">Total: R$ 0,00</div><div class="modal-buttons"><button id="finalizarVendaBtn" class="btn-success">Finalizar Venda</button><button id="cancelPdvBtn" class="btn-cancel">Cancelar</button></div></div></div>
+<div id="modalPagamento" class="modal"><div class="modal-content"><h3>Forma de Pagamento</h3><div class="form-row"><label>Selecione a forma de pagamento</label><select id="formaPagamento"><option value="Dinheiro">💰 Dinheiro</option><option value="Cartão Débito">💳 Cartão Débito</option><option value="Cartão Crédito">💳 Cartão Crédito</option><option value="Pix">📱 Pix</option><option value="Boleto">📄 Boleto</option><option value="Transferência">🏦 Transferência</option></select></div><div class="form-row" id="trocoDiv" style="display:none;"><label>Valor recebido (R$)</label><input type="number" id="valorRecebido" step="0.01"><div id="trocoResultado" style="margin-top:5px;"></div></div><div class="modal-buttons"><button id="confirmarPagamentoBtn" class="btn-success">Confirmar</button><button id="cancelarPagamentoBtn" class="btn-cancel">Cancelar</button></div></div></div>
+<div id="modalConfigEmpresa" class="modal"><div class="modal-content modal-large"><h3>Configurações da Empresa</h3><div class="form-row"><label>Nome</label><input id="empNome"></div><div class="form-row"><label>CNPJ</label><input id="empCnpj"></div><div class="form-row"><label>Telefone</label><input id="empTelefone"></div><div class="form-row"><label>Endereço</label><input id="empEndereco"></div><div class="form-row"><label>Logo</label><input type="file" id="uploadLogo" accept="image/*"><div id="logoPreviewContainer"></div><button id="removerLogoBtn" class="btn-small btn-danger">Remover Logo</button></div><div class="modal-buttons"><button id="salvarConfigEmpresaBtn" class="btn-success">Salvar</button><button id="cancelConfigEmpresaBtn" class="btn-cancel">Cancelar</button></div></div></div>
+<div id="modalImpressaoOs" class="modal"><div class="modal-content modal-large"><h3>Imprimir OS</h3><div id="printPreviewOs" style="max-height:60vh; overflow-y:auto; background:white; color:black; border-radius:1rem; padding:1rem;"></div><div class="form-row"><label>Assinatura do Cliente</label><canvas id="signatureCanvas" class="signature-pad" width="500" height="200" style="width:100%; height:150px; background:white;"></canvas><div class="signature-actions"><button id="clearSignatureBtn" class="btn-small">Limpar</button><button id="confirmPrintOsBtn" class="btn-small btn-success">Imprimir com Assinatura</button></div></div><div class="modal-buttons"><button id="closePrintModalBtn" class="btn-cancel">Fechar</button></div></div></div>
+<div id="modalImpressaoVenda" class="modal"><div class="modal-content modal-large"><h3>Recibo de Venda</h3><div id="printPreviewVenda" style="max-height:60vh; overflow-y:auto; background:white; color:black; border-radius:1rem; padding:1rem;"></div><div class="form-row"><label>Assinatura</label><canvas id="signatureCanvasVenda" class="signature-pad" width="500" height="200" style="width:100%; height:150px; background:white;"></canvas><div class="signature-actions"><button id="clearSignatureVendaBtn" class="btn-small">Limpar</button><button id="confirmPrintVendaBtn" class="btn-small btn-success">Imprimir</button></div></div><div class="modal-buttons"><button id="closePrintVendaModalBtn" class="btn-cancel">Fechar</button></div></div></div>
+<div id="modalGerarOsVenda" class="modal"><div class="modal-content"><h3>Gerar OS</h3><p>Venda ID: <span id="vendaIdOs"></span></p><div class="form-row"><label>Cliente</label><select id="osClienteVenda"></select></div><div class="form-row"><label>Valor (R$)</label><input type="number" id="osValorVenda" step="0.01"></div><div class="modal-buttons"><button id="confirmGerarOsBtn" class="btn-success">Criar OS</button><button id="cancelGerarOsBtn" class="btn-cancel">Cancelar</button></div></div></div>
+
+<script>
+  // ========== DADOS ==========
+  let db = {
+    clientes: [], ordens: [], estoque: [], fluxo: [], usuarios: [], vendas: [],
+    garantiaTermos: "A garantia é de 90 dias para os serviços realizados, cobrindo apenas defeitos decorrentes da execução do serviço. Não cobrimos danos causados por mau uso, quedas, líquidos ou peças não originais. O cliente declara estar ciente e de acordo.",
+    config: { nomeEmpresa: "TechGestor Assistência Técnica", cnpj: "", telefone: "", endereco: "", logoBase64: "" }
+  };
+  let currentUser = null, currentPage = 'dashboard', cart = [], pendingVenda = null;
+  const checklistItems = ["Teste Tela","Teste Bateria","Teste Câmera","Áudio","Botões","Conector Carga","Wi-Fi/Bluetooth","Sensor Proximidade","Touch ID/Face ID","Vibração","Microfone","Falante"];
+
+  function salvarDados() { localStorage.setItem('techgestor', JSON.stringify(db)); }
+  function carregarDados() {
+    let data = localStorage.getItem('techgestor');
+    if(data) {
+      db = JSON.parse(data);
+      if (!db.garantiaTermos) db.garantiaTermos = "A garantia é de 90 dias...";
+      if (!db.config) db.config = { nomeEmpresa: "TechGestor", cnpj: "", telefone: "", endereco: "", logoBase64: "" };
+      db.estoque.forEach(p => { if(p.custo===undefined) p.custo = p.preco_venda ? p.preco_venda*0.6 : 0; if(p.preco_venda===undefined) p.preco_venda = p.preco||0; });
+      if (!db.vendas) db.vendas = [];
+      salvarDados();
+    } else {
+      db.clientes = [{ id:1, nome:"João Silva", telefone:"11999999999", email:"joao@email.com", endereco:"Rua A, 123", cpf:"111.222.333-44" }];
+      db.ordens = [{ id:1, clienteId:1, data:"2025-04-01", status:"Concluída", valor:250, checklist: Object.fromEntries(checklistItems.map(i=>[i, i==="Teste Tela"||i==="Teste Bateria"?true:false])), garantiaEspecifica: "", aceiteGarantia: true }];
+      db.estoque = [{ id:1, nome:"Tela iPhone 11", qtd:5, custo:180, preco_venda:350 }];
+      db.fluxo = [{ id:1, tipo:"entrada", desc:"Conserto", valor:350, data:"2025-04-01" }];
+      db.usuarios = [ { id:1, login:"admin", senha:"admin123", perfil:"admin" }, { id:2, login:"gerente", senha:"gerente123", perfil:"gerente" }, { id:3, login:"tecnico", senha:"tecnico123", perfil:"tecnico" } ];
+      db.vendas = [];
+      db.config = { nomeEmpresa: "TechGestor Assistência Técnica", cnpj: "", telefone: "", endereco: "", logoBase64: "" };
+      salvarDados();
+    }
+  }
+
+  function exportarBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db,null,2)], {type:"application/json"})); a.download = `techgestor_backup_${new Date().toISOString().slice(0,19)}.json`; a.click(); }
+  function importarBackup(file) { const reader = new FileReader(); reader.onload = e => { try { const novo = JSON.parse(e.target.result); if (novo.clientes && novo.ordens && novo.estoque) { db = novo; if(!db.config) db.config = { nomeEmpresa:"TechGestor", cnpj:"", telefone:"", endereco:"", logoBase64:"" }; salvarDados(); alert("Restaurado! Recarregue."); location.reload(); } else alert("Arquivo inválido."); } catch(err) { alert("Erro."); } }; reader.readAsText(file); }
+  function pode(acao) { if(!currentUser) return false; const p = currentUser.perfil; if(p==='admin') return true; if(p==='gerente') return acao!=='gerenciar_usuarios'; if(p==='tecnico') return ['ver_dashboard','ver_os','editar_os','ver_clientes','ver_estoque','ver_fluxo','ver_relatorios','enviar_whatsapp','imprimir_os'].includes(acao); return false; }
+  function nomeCliente(id) { let c = db.clientes.find(c=>c.id===id); return c ? c.nome : 'N/A'; }
+  function telCliente(id) { let c = db.clientes.find(c=>c.id===id); return c ? c.telefone : ''; }
+
+  function renderMenu() {
+    const itens = [{ page:'dashboard', icon:'tachometer-alt', label:'Dashboard' },{ page:'clientes', icon:'users', label:'Clientes' },{ page:'os', icon:'clipboard-list', label:'Ordens' },{ page:'estoque', icon:'boxes', label:'Estoque' },{ page:'fluxo', icon:'coins', label:'Fluxo' },{ page:'relatorios', icon:'chart-line', label:'Relatórios' },{ page:'pdv', icon:'cash-register', label:'PDV' },{ page:'config', icon:'cogs', label:'Configurações' },{ page:'backup', icon:'database', label:'Backup' }];
+    document.getElementById('menu').innerHTML = itens.map(i=>`<div class="nav-item ${currentPage===i.page?'active':''}" data-page="${i.page}"><i class="fas fa-${i.icon}"></i> ${i.label}</div>`).join('');
+    document.querySelectorAll('.nav-item').forEach(el=>el.addEventListener('click',()=>{ currentPage = el.dataset.page; document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); el.classList.add('active'); renderConteudo(); }));
+  }
+  function renderConteudo() {
+    const div = document.getElementById('content');
+    if(currentPage==='dashboard') renderDashboard(div);
+    else if(currentPage==='clientes') renderClientes(div);
+    else if(currentPage==='os') renderOrdens(div);
+    else if(currentPage==='estoque') renderEstoque(div);
+    else if(currentPage==='fluxo') renderFluxo(div);
+    else if(currentPage==='relatorios') renderRelatorios(div);
+    else if(currentPage==='usuarios' && pode('gerenciar_usuarios')) renderUsuarios(div);
+    else if(currentPage==='pdv') renderPdv(div);
+    else if(currentPage==='backup') renderBackup(div);
+    else if(currentPage==='config') renderConfig(div);
+    document.getElementById('pageTitle').innerText = document.querySelector(`.nav-item[data-page="${currentPage}"]`)?.innerText || currentPage;
+    document.getElementById('userInfo').innerHTML = `<i class="fas fa-user"></i> ${currentUser.login} (${currentUser.perfil})`;
+    // Controla exibição do botão Voltar
+    const btnVoltar = document.getElementById('btnVoltar');
+    if(currentPage === 'dashboard') {
+      btnVoltar.style.display = 'none';
+    } else {
+      btnVoltar.style.display = 'inline-flex';
+    }
+  }
+
+  // Função para voltar ao dashboard
+  function voltarDashboard() {
+    if(currentPage !== 'dashboard') {
+      currentPage = 'dashboard';
+      // Atualiza o menu ativo
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const dashboardItem = document.querySelector('.nav-item[data-page="dashboard"]');
+      if(dashboardItem) dashboardItem.classList.add('active');
+      renderConteudo();
+    }
+  }
+
+  // Funções de renderização (idênticas ao código funcional anterior)
+  function renderDashboard(div) { let totalOs=db.ordens.length, concluidas=db.ordens.filter(o=>o.status==='Concluída').length, receita=db.fluxo.filter(f=>f.tipo==='entrada').reduce((s,f)=>s+f.valor,0), despesa=db.fluxo.filter(f=>f.tipo==='saida').reduce((s,f)=>s+f.valor,0), saldo=receita-despesa, totalVendas=db.vendas.reduce((s,v)=>s+v.valorTotal,0), lucroVendas=db.vendas.reduce((s,v)=>s+v.lucro,0); div.innerHTML = `<div class="card-grid"><div class="card"><h3>Ordens</h3><div class="value">${totalOs}</div><small>Concluídas: ${concluidas}</small></div><div class="card"><h3>Receitas</h3><div class="value">R$ ${receita.toFixed(2)}</div></div><div class="card"><h3>Despesas</h3><div class="value">R$ ${despesa.toFixed(2)}</div></div><div class="card"><h3>Saldo</h3><div class="value" style="color:${saldo>=0?'#10b981':'#ef4444'}">R$ ${saldo.toFixed(2)}</div></div><div class="card"><h3>Vendas PDV</h3><div class="value">R$ ${totalVendas.toFixed(2)}</div><small>Lucro: R$ ${lucroVendas.toFixed(2)}</small></div></div><div class="card"><h3>Últimas OS</h3><div class="table-responsive"></table><thead><tr><th>Cliente</th><th>Data</th><th>Status</th><th>Valor</th><th>Imprimir</th></tr></thead><tbody>${db.ordens.slice(0,5).map(o=>`<tr><td>${nomeCliente(o.clienteId)}</td><td>${o.data}</td><td>${o.status}</td><td>R$ ${o.valor}</td><td><button class="btn-small btn-success" onclick="abrirImpressaoOs(${o.id})"><i class="fas fa-print"></i></button></td></tr>`).join('')}</tbody></table></div></div><div class="card"><h3>Últimas Vendas</h3><div class="table-responsive"><table><thead><tr><th>Data</th><th>Cliente</th><th>Total</th><th>Pagamento</th><th>Ações</th></tr></thead><tbody>${db.vendas.slice(0,5).map(v=>`<tr><td>${v.data}</td><td>${v.clienteNome||'N/I'}</td><td>R$ ${v.valorTotal.toFixed(2)}</td><td>${v.formaPagamento||'N/I'}</td><td><button class="btn-small btn-warning" onclick="abrirGerarOsVenda(${v.id})">Gerar OS</button> <button class="btn-small btn-success" onclick="abrirImpressaoVenda(${v.id})"><i class="fas fa-print"></i></button></td></tr>`).join('')}</tbody></table></div></div>`; }
+  function renderClientes(div) { let podeEditar = pode('editar_clientes'); div.innerHTML = `<div style="margin-bottom:1rem">${podeEditar ? '<button class="btn-small" onclick="novoCliente()">+ Cliente</button>' : ''}</div><div class="table-responsive"></table><thead><tr><th>ID</th><th>Nome</th><th>Telefone</th><th>Email</th><th>Endereço</th><th>CPF</th>${podeEditar?'<th>Ações</th>':''}</tr></thead><tbody>${db.clientes.map(c=>`<tr><td>${c.id}</td><td>${c.nome}</td><td>${c.telefone}</td><td>${c.email}</td><td>${c.endereco||''}</td><td>${c.cpf||''}</td>${podeEditar?`<td><button class="btn-small" onclick="editarCliente(${c.id})">Editar</button><button class="btn-small btn-danger" onclick="excluirCliente(${c.id})">Excluir</button></td>`:''}</tr>`).join('')}</tbody></table></div>`; }
+  function renderOrdens(div) { let podeEditar = pode('editar_os'), podeWhats = pode('enviar_whatsapp'), podeImprimir = pode('imprimir_os')||pode('ver_dashboard'); div.innerHTML = `<div style="margin-bottom:1rem">${podeEditar ? '<button class="btn-small" onclick="abrirModalOs()">+ OS</button>' : ''}</div><div class="table-responsive"></table><thead><tr><th>ID</th><th>Cliente</th><th>Data</th><th>Status</th><th>Valor</th>${podeEditar?'<th>Ações</th>':''}${podeWhats?'<th>WhatsApp</th>':''}${podeImprimir?'<th>Imprimir</th>':''}</tr></thead><tbody>${db.ordens.map(o=>`<tr><td>${o.id}</td><td>${nomeCliente(o.clienteId)}</td><td>${o.data}</td><td>${o.status}</td><td>R$ ${o.valor}</td>${podeEditar?`<td><button class="btn-small" onclick="editarOs(${o.id})">Editar</button><button class="btn-small btn-danger" onclick="excluirOs(${o.id})">Excluir</button></td>`:''}${podeWhats?`<td><button class="btn-small btn-whatsapp" onclick="enviarWhatsOs(${o.id})"><i class="fab fa-whatsapp"></i></button></td>`:''}${podeImprimir?`<td><button class="btn-small btn-success" onclick="abrirImpressaoOs(${o.id})"><i class="fas fa-print"></i></button></table>`:''}</tr>`).join('')}</tbody></table></div>`; }
+  function renderEstoque(div) { let podeEditar = pode('editar_estoque'); div.innerHTML = `<div style="margin-bottom:1rem">${podeEditar ? '<button class="btn-small" onclick="novoProduto()">+ Produto</button>' : ''}</div><div class="table-responsive"></table><thead><tr><th>Produto</th><th>Qtd</th><th>Custo</th><th>Preço Venda</th>${podeEditar?'<th>Ações</th>':''}</tr></thead><tbody>${db.estoque.map(e=>`<tr><td>${e.nome}</td><td>${e.qtd}</td><td>R$ ${e.custo?.toFixed(2)||'0'}</td><td>R$ ${e.preco_venda?.toFixed(2)||'0'}</td>${podeEditar?`<td><button class="btn-small" onclick="editarProduto(${e.id})">Editar</button><button class="btn-small btn-danger" onclick="excluirProduto(${e.id})">Excluir</button></td>`:''}<tr>`).join('')}</tbody></table></div>`; }
+  function renderFluxo(div) { let podeEditar = pode('editar_fluxo'); div.innerHTML = `<div style="margin-bottom:1rem">${podeEditar ? '<button class="btn-small" onclick="novoLancamento()">+ Lançamento</button>' : ''}</div><div class="table-responsive"><table><thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Valor</th>${podeEditar?'<th>Ações</th>':''}</tr></thead><tbody>${db.fluxo.map(f=>`<tr><td>${f.data}</td><td>${f.desc}</td><td>${f.tipo}</td><td>R$ ${f.valor}</td>${podeEditar?`<td><button class="btn-small btn-danger" onclick="excluirLancamento(${f.id})">Excluir</button></td>`:''}</tr>`).join('')}</tbody></table></div>`; }
+  function renderRelatorios(div) { div.innerHTML = `<div class="card"><h3>Relatório de Vendas</h3><div class="filter-bar"><div class="form-row"><label>Início</label><input type="date" id="relInicio"></div><div class="form-row"><label>Fim</label><input type="date" id="relFim"></div><div class="form-row"><label>Cliente</label><select id="relCliente"><option value="">Todos</option>${db.clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('')}</select></div><div><button class="btn-small" id="filtrarRelBtn">Filtrar</button> <button class="btn-small btn-success" id="exportarRelPdfBtn">PDF/Imprimir</button></div></div><div id="graficoVendas" style="height:300px;"></div><div id="tabelaRelatorio" class="table-responsive"></div></div>`; const inicio=document.getElementById('relInicio'), fim=document.getElementById('relFim'); const hoje=new Date().toISOString().slice(0,10); inicio.value=new Date(Date.now()-30*86400000).toISOString().slice(0,10); fim.value=hoje; const atualizar=()=>{ let vendasFiltradas=db.vendas.filter(v=>v.data>=inicio.value&&v.data<=fim.value); const cli=document.getElementById('relCliente').value; if(cli) vendasFiltradas=vendasFiltradas.filter(v=>v.clienteId==cli); const total=vendasFiltradas.reduce((s,v)=>s+v.valorTotal,0), lucro=vendasFiltradas.reduce((s,v)=>s+v.lucro,0); let html=`<p><strong>Total: R$ ${total.toFixed(2)}</strong> | Lucro: R$ ${lucro.toFixed(2)}</p><table><thead><tr><th>Data</th><th>Cliente</th><th>Itens</th><th>Total</th><th>Pagamento</th><th>Ações</th></tr></thead><tbody>`; vendasFiltradas.forEach(v=>{ html+=`<tr><td>${v.data}</td><td>${v.clienteNome||'N/I'}</td><td>${v.itens.map(i=>`${i.nome}(${i.qtd})`).join(',')}</td><td>R$ ${v.valorTotal.toFixed(2)}</td><td>${v.formaPagamento||'N/I'}</td><td><button class="btn-small btn-warning" onclick="abrirGerarOsVenda(${v.id})">Gerar OS</button> <button class="btn-small btn-success" onclick="abrirImpressaoVenda(${v.id})">Imprimir</button></td></tr>`; }); html+=`</tbody></table>`; document.getElementById('tabelaRelatorio').innerHTML=html; if(window.CanvasJS){ const dados=[]; const agrupado={}; vendasFiltradas.forEach(v=>{agrupado[v.data]=(agrupado[v.data]||0)+v.valorTotal;}); for(let d in agrupado) dados.push({label:d, y:agrupado[d]}); new CanvasJS.Chart("graficoVendas",{ title:{text:"Vendas por Dia", fontColor:"#FFF"}, backgroundColor:"#111827", axisY:{title:"R$", titleFontColor:"#FFF", labelFontColor:"#FFF"}, axisX:{labelFontColor:"#FFF"}, data:[{type:"column", dataPoints:dados, color:"#3b82f6"}] }).render(); } }; document.getElementById('filtrarRelBtn').onclick=atualizar; document.getElementById('exportarRelPdfBtn').onclick=()=>{ const win=window.open('','_blank'); win.document.write(`<html><head><title>Relatório</title><style>body{font-family:Arial;}</style></head><body><div><h2>Relatório de Vendas</h2><p>${inicio.value} a ${fim.value}</p>${document.getElementById('tabelaRelatorio').innerHTML}</div><script>window.onload=function(){ window.print(); window.close(); }<\/script></body></html>`); win.document.close(); }; atualizar(); }
+  function renderUsuarios(div) { div.innerHTML = `<div style="margin-bottom:1rem"><button class="btn-small" onclick="abrirModalUser()">+ Usuário</button></div><div class="table-responsive"></table><thead><tr><th>ID</th><th>Login</th><th>Perfil</th><th>Ações</th></tr></thead><tbody>${db.usuarios.map(u=>`<tr><td>${u.id}</td><td>${u.login}</td><td>${u.perfil}</td><td><button class="btn-small" onclick="editarUser(${u.id})">Editar</button><button class="btn-small btn-danger" onclick="excluirUser(${u.id})">Excluir</button></td></tr>`).join('')}</tbody></table></div>`; }
+  function renderPdv(div) { div.innerHTML = `<div style="margin-bottom:1rem"><button class="btn-small btn-success" onclick="abrirModalPdv()"><i class="fas fa-shopping-cart"></i> Nova Venda</button></div><div class="card"><h3>Vendas Recentes</h3><div class="table-responsive"><table><thead><tr><th>Data</th><th>Cliente</th><th>Total</th><th>Pagamento</th><th>Ações</th></tr></thead><tbody>${db.vendas.slice(0,10).map(v=>`<tr><td>${v.data}</td><td>${v.clienteNome||'N/I'}</td><td>R$ ${v.valorTotal.toFixed(2)}</td><td>${v.formaPagamento||'N/I'}</td><td><button class="btn-small btn-warning" onclick="abrirGerarOsVenda(${v.id})">Gerar OS</button> <button class="btn-small btn-success" onclick="abrirImpressaoVenda(${v.id})">Imprimir</button></td></tr>`).join('')}</tbody></tr></div></div>`; }
+  function renderBackup(div) { div.innerHTML = `<div class="card"><h3>Backup</h3><button class="btn-small" onclick="exportarBackup()">Exportar</button><div class="form-row"><label>Restaurar JSON</label><input type="file" id="restoreFileInput" accept=".json"></div><button id="restoreBtn" class="btn-small btn-success">Restaurar</button><hr><h4>Termos de Garantia Padrão</h4><textarea id="garantiaTermosEdit" rows="4">${db.garantiaTermos}</textarea><button id="saveGarantiaBtn" class="btn-small">Salvar Termos</button></div>`; document.getElementById('restoreBtn').onclick=()=>{ const file=document.getElementById('restoreFileInput').files[0]; if(file) importarBackup(file); else alert("Selecione arquivo."); }; document.getElementById('saveGarantiaBtn').onclick=()=>{ db.garantiaTermos=document.getElementById('garantiaTermosEdit').value; salvarDados(); alert("Termos atualizados!"); }; }
+  function renderConfig(div) { div.innerHTML = `<div class="card"><h3>Configurações da Empresa</h3><button class="btn-small" onclick="abrirConfigEmpresa()">Editar Informações</button><div style="margin-top:1rem;"><h4>Atuais:</h4><p><strong>Nome:</strong> ${db.config.nomeEmpresa||'Não definido'}</p><p><strong>CNPJ:</strong> ${db.config.cnpj||''}</p><p><strong>Telefone:</strong> ${db.config.telefone||''}</p><p><strong>Endereço:</strong> ${db.config.endereco||''}</p><div><strong>Logo:</strong><br>${db.config.logoBase64?`<img src="${db.config.logoBase64}" style="max-width:150px;">`:'Nenhuma'}</div></div></div>`; }
+
+  // ========== CONFIG EMPRESA ==========
+  function abrirConfigEmpresa() { document.getElementById('empNome').value=db.config.nomeEmpresa||''; document.getElementById('empCnpj').value=db.config.cnpj||''; document.getElementById('empTelefone').value=db.config.telefone||''; document.getElementById('empEndereco').value=db.config.endereco||''; const preview=document.getElementById('logoPreviewContainer'); if(db.config.logoBase64) preview.innerHTML=`<img src="${db.config.logoBase64}" class="logo-preview"><br><small>Logo atual</small>`; else preview.innerHTML='<small>Nenhuma logo</small>'; document.getElementById('uploadLogo').value=''; document.getElementById('uploadLogo').onchange=(e)=>{ const file=e.target.files[0]; if(file){ const reader=new FileReader(); reader.onload=ev=>{ preview.innerHTML=`<img src="${ev.target.result}" class="logo-preview"><br><small>Nova logo (salve para aplicar)</small>`; document.getElementById('tempLogo').value=ev.target.result; }; reader.readAsDataURL(file); } }; if(!document.getElementById('tempLogo')){ const inp=document.createElement('input'); inp.type='hidden'; inp.id='tempLogo'; document.body.appendChild(inp); } document.getElementById('removerLogoBtn').onclick=()=>{ document.getElementById('tempLogo').value=''; preview.innerHTML='<small>Logo removida (salve)</small>'; }; document.getElementById('modalConfigEmpresa').style.display='flex'; }
+  function salvarConfigEmpresa() { db.config.nomeEmpresa=document.getElementById('empNome').value; db.config.cnpj=document.getElementById('empCnpj').value; db.config.telefone=document.getElementById('empTelefone').value; db.config.endereco=document.getElementById('empEndereco').value; const tempLogo=document.getElementById('tempLogo')?.value; if(tempLogo) db.config.logoBase64=tempLogo; salvarDados(); document.getElementById('modalConfigEmpresa').style.display='none'; alert("Salvo!"); if(currentPage==='config') renderConteudo(); }
+
+  // ========== IMPRESSÃO ==========
+  function getCompanyHeader() { let html = `<div class="company-info">`; if(db.config.logoBase64) html += `<img src="${db.config.logoBase64}" class="logo-print"><br>`; html += `<h2>${db.config.nomeEmpresa || 'TechGestor'}</h2>`; if(db.config.cnpj) html += `<p>CNPJ: ${db.config.cnpj}</p>`; if(db.config.telefone) html += `<p>Tel: ${db.config.telefone}</p>`; if(db.config.endereco) html += `<p>End: ${db.config.endereco}</p>`; html += `</div>`; return html; }
+  let currentPrintOsId=null, currentPrintVendaId=null, signaturePad=null, signaturePadVenda=null;
+  function initSignaturePad(canvasId, clearBtnId) { const canvas=document.getElementById(canvasId); if(!canvas) return; const ctx=canvas.getContext('2d'); let drawing=false; canvas.addEventListener('mousedown',e=>{drawing=true; ctx.beginPath(); ctx.moveTo(e.offsetX,e.offsetY);}); canvas.addEventListener('mousemove',e=>{if(drawing){ctx.lineTo(e.offsetX,e.offsetY);ctx.stroke();}}); canvas.addEventListener('mouseup',()=>drawing=false); canvas.addEventListener('touchstart',e=>{e.preventDefault(); const rect=canvas.getBoundingClientRect(); const x=e.touches[0].clientX-rect.left, y=e.touches[0].clientY-rect.top; drawing=true; ctx.beginPath(); ctx.moveTo(x,y);}); canvas.addEventListener('touchmove',e=>{e.preventDefault(); if(drawing){const rect=canvas.getBoundingClientRect(); const x=e.touches[0].clientX-rect.left, y=e.touches[0].clientY-rect.top; ctx.lineTo(x,y); ctx.stroke();}}); canvas.addEventListener('touchend',()=>drawing=false); ctx.lineWidth=2; ctx.strokeStyle='black'; document.getElementById(clearBtnId).onclick=()=>ctx.clearRect(0,0,canvas.width,canvas.height); return canvas; }
+  function getSignatureDataURL(canvasId){ return document.getElementById(canvasId).toDataURL(); }
+  window.abrirImpressaoOs = (osId) => { const os=db.ordens.find(o=>o.id===osId); if(!os) return; const cliente=db.clientes.find(c=>c.id===os.clienteId); const checklistHtml=Object.entries(os.checklist).filter(([k,v])=>v).map(([k])=>`✅ ${k}`).join('<br>'); const garantiaExibida = os.garantiaEspecifica ? os.garantiaEspecifica : db.garantiaTermos; const aceiteHtml = os.aceiteGarantia ? '<p><strong>✔ Cliente aceitou os termos de garantia.</strong></p>' : '<p><strong>⚠ Cliente NÃO aceitou os termos de garantia.</strong></p>'; const previewHtml = `<div class="print-document">${getCompanyHeader()}<h2 style="text-align:center;">Ordem de Serviço</h2><p><strong>Nº OS:</strong> ${os.id}</p><p><strong>Data:</strong> ${os.data}</p><p><strong>Cliente:</strong> ${cliente?.nome} (${cliente?.telefone})</p><p><strong>Endereço:</strong> ${cliente?.endereco||'Não informado'}</p><p><strong>CPF:</strong> ${cliente?.cpf||'Não informado'}</p><p><strong>Status:</strong> ${os.status}</p><p><strong>Valor:</strong> R$ ${os.valor.toFixed(2)}</p><h3>Checklist:</h3><div>${checklistHtml||'Nenhum'}</div><h3>Termos de Garantia:</h3><p>${garantiaExibida.replace(/\n/g,'<br>')}</p>${aceiteHtml}<hr><p><strong>Assinatura do Cliente:</strong></p><div id="signatureImageOs" style="margin-top:10px; border:1px solid #ccc; min-height:100px;"></div><p style="font-size:12px; text-align:center;">${db.config.nomeEmpresa||'TechGestor'} - Assistência Técnica</p></div>`; document.getElementById('printPreviewOs').innerHTML = previewHtml; document.getElementById('modalImpressaoOs').style.display = 'flex'; setTimeout(() => { signaturePad = initSignaturePad('signatureCanvas','clearSignatureBtn'); }, 100); };
+  window.abrirImpressaoVenda = (vendaId) => { const venda=db.vendas.find(v=>v.id===vendaId); if(!venda) return; const itensHtml=venda.itens.map(i=>`<li>${i.nome} - Qtd: ${i.qtd} - R$ ${i.preco.toFixed(2)} = R$ ${(i.qtd*i.preco).toFixed(2)}</li>`).join(''); const previewHtml = `<div class="print-document">${getCompanyHeader()}<h2 style="text-align:center;">Recibo de Venda</h2><p><strong>Data:</strong> ${venda.data}</p><p><strong>Cliente:</strong> ${venda.clienteNome||'Não informado'}</p><p><strong>Pagamento:</strong> ${venda.formaPagamento||'N/I'}</p><h3>Produtos:</h3><ul>${itensHtml}</ul><p><strong>Total:</strong> R$ ${venda.valorTotal.toFixed(2)}</p><p><strong>Lucro:</strong> R$ ${venda.lucro.toFixed(2)}</p><hr><p><strong>Assinatura do Cliente:</strong></p><div id="signatureImageVenda" style="margin-top:10px; border:1px solid #ccc; min-height:100px;"></div><p style="font-size:12px; text-align:center;">${db.config.nomeEmpresa||'TechGestor'} - Obrigado!</p></div>`; document.getElementById('printPreviewVenda').innerHTML = previewHtml; document.getElementById('modalImpressaoVenda').style.display = 'flex'; setTimeout(() => { signaturePadVenda = initSignaturePad('signatureCanvasVenda','clearSignatureVendaBtn'); }, 100); };
+  document.getElementById('confirmPrintOsBtn')?.addEventListener('click',()=>{ const sigData = getSignatureDataURL('signatureCanvas'); const container = document.querySelector('#printPreviewOs #signatureImageOs'); if(container) container.innerHTML = `<img src="${sigData}" style="max-width:300px; border:1px solid black;">`; const printContent = document.getElementById('printPreviewOs').innerHTML; const win = window.open('', '_blank'); win.document.write(`<html><head><title>Ordem de Serviço</title><style>body{font-family:Arial; margin:0; padding:20px;}</style></head><body><div class="print-area">${printContent}</div><script>window.onload=function(){ window.print(); window.close(); }<\/script></body></html>`); win.document.close(); document.getElementById('modalImpressaoOs').style.display = 'none'; });
+  document.getElementById('confirmPrintVendaBtn')?.addEventListener('click',()=>{ const sigData = getSignatureDataURL('signatureCanvasVenda'); const container = document.querySelector('#printPreviewVenda #signatureImageVenda'); if(container) container.innerHTML = `<img src="${sigData}" style="max-width:300px;">`; const printContent = document.getElementById('printPreviewVenda').innerHTML; const win = window.open('', '_blank'); win.document.write(`<html><head><title>Recibo de Venda</title><style>body{font-family:Arial; margin:0; padding:20px;}</style></head><body><div class="print-area">${printContent}</div><script>window.onload=function(){ window.print(); window.close(); }<\/script></body></html>`); win.document.close(); document.getElementById('modalImpressaoVenda').style.display = 'none'; });
+  document.getElementById('closePrintModalBtn')?.addEventListener('click',()=>document.getElementById('modalImpressaoOs').style.display='none');
+  document.getElementById('closePrintVendaModalBtn')?.addEventListener('click',()=>document.getElementById('modalImpressaoVenda').style.display='none');
+
+  // ========== CRUD OS ==========
+  function preencherChecklist(check) { let div=document.getElementById('checklistOs'); div.innerHTML=''; checklistItems.forEach(item=>{ let checked=check&&check[item]?'checked':''; div.innerHTML+=`<div class="checklist-item"><input type="checkbox" id="chk_${item.replace(/\s/g,'')}" ${checked}> <label>${item}</label></div>`; }); }
+  function pegarChecklist() { let obj={}; checklistItems.forEach(item=>{ let chk=document.getElementById(`chk_${item.replace(/\s/g,'')}`); obj[item]=chk?chk.checked:false; }); return obj; }
+  window.abrirModalOs = (os=null) => { let select=document.getElementById('osCliente'); select.innerHTML='<option value="">Selecione</option>'; db.clientes.forEach(c=>select.innerHTML+=`<option value="${c.id}">${c.nome}</option>`); if(os){ document.getElementById('modalOsTitle').innerText='Editar OS'; document.getElementById('osId').value=os.id; document.getElementById('osCliente').value=os.clienteId; document.getElementById('osData').value=os.data; document.getElementById('osStatus').value=os.status; document.getElementById('osValor').value=os.valor; preencherChecklist(os.checklist); document.getElementById('osGarantia').value=os.garantiaEspecifica||''; document.getElementById('osAceiteGarantia').checked=os.aceiteGarantia===true; } else { document.getElementById('modalOsTitle').innerText='Nova OS'; document.getElementById('osId').value=''; document.getElementById('osCliente').value=''; document.getElementById('osData').value=new Date().toISOString().slice(0,10); document.getElementById('osStatus').value='Aberta'; document.getElementById('osValor').value='0'; preencherChecklist({}); document.getElementById('osGarantia').value=''; document.getElementById('osAceiteGarantia').checked=false; } document.getElementById('modalOs').style.display='flex'; };
+  window.editarOs = (id) => { let os=db.ordens.find(o=>o.id===id); if(os) abrirModalOs(os); };
+  function salvarOs() { let id=document.getElementById('osId').value; let clienteId=parseInt(document.getElementById('osCliente').value); if(!clienteId){ alert("Selecione cliente"); return; } let data=document.getElementById('osData').value; let status=document.getElementById('osStatus').value; let valor=parseFloat(document.getElementById('osValor').value)||0; let checklist=pegarChecklist(); let garantiaEspecifica=document.getElementById('osGarantia').value; let aceiteGarantia=document.getElementById('osAceiteGarantia').checked; if(!aceiteGarantia && !confirm("O cliente não marcou o aceite dos termos de garantia. Deseja salvar mesmo assim?")) return; if(id===''){ db.ordens.push({ id:Date.now(), clienteId, data, status, valor, checklist, garantiaEspecifica, aceiteGarantia }); } else { let idx=db.ordens.findIndex(o=>o.id==id); if(idx!==-1) db.ordens[idx]={ ...db.ordens[idx], clienteId, data, status, valor, checklist, garantiaEspecifica, aceiteGarantia }; } salvarDados(); document.getElementById('modalOs').style.display='none'; renderConteudo(); }
+  window.excluirOs = (id) => { if(confirm("Excluir OS?")){ db.ordens=db.ordens.filter(o=>o.id!==id); salvarDados(); renderConteudo(); } };
+  window.enviarWhatsOs = (id) => { let os=db.ordens.find(o=>o.id===id); if(!os) return; let tel=telCliente(os.clienteId); if(!tel){ alert("Cliente sem telefone"); return; } let checkOk=Object.entries(os.checklist).filter(([k,v])=>v).map(([k])=>`✅ ${k}`).join('\n'); let msg=`*OS #${os.id}*%0ACliente: ${nomeCliente(os.clienteId)}%0AStatus: ${os.status}%0AValor: R$ ${os.valor}%0AChecklist:%0A${checkOk||'Nenhum'}`; window.open(`https://api.whatsapp.com/send?phone=55${tel.replace(/\D/g,'')}&text=${encodeURIComponent(msg)}`,'_blank'); };
+
+  // ========== PDV ==========
+  function atualizarCarrinho() { const cartDiv=document.getElementById('cartItems'); if(!cartDiv) return; if(cart.length===0){ cartDiv.innerHTML='<p style="text-align:center;">Carrinho vazio</p>'; document.getElementById('cartTotal').innerHTML='Total: R$ 0,00'; return; } let total=0; cartDiv.innerHTML=''; cart.forEach((item,idx)=>{ total+=item.quantidade*item.precoVenda; cartDiv.innerHTML+=`<div class="cart-item"><div><strong>${item.nome}</strong><br>R$ ${item.precoVenda.toFixed(2)} x ${item.quantidade}</div><div>R$ ${(item.quantidade*item.precoVenda).toFixed(2)} <button class="btn-small btn-danger" onclick="removerDoCarrinho(${idx})">Remover</button></div></div>`; }); document.getElementById('cartTotal').innerHTML=`Total: R$ ${total.toFixed(2)}`; }
+  window.removerDoCarrinho = (index) => { cart.splice(index,1); atualizarCarrinho(); };
+  window.abrirModalPdv = () => { cart=[]; const selectProd=document.getElementById('pdvProdutoSelect'); const selectCliente=document.getElementById('pdvCliente'); selectProd.innerHTML='<option value="">Selecione</option>'; db.estoque.filter(p=>p.qtd>0).forEach(p=>{ selectProd.innerHTML+=`<option value="${p.id}" data-preco="${p.preco_venda}" data-nome="${p.nome}" data-custo="${p.custo}">${p.nome} - R$ ${p.preco_venda.toFixed(2)} (Estoque: ${p.qtd})</option>`; }); selectCliente.innerHTML='<option value="">Cliente não informado</option>'; db.clientes.forEach(c=>{ selectCliente.innerHTML+=`<option value="${c.id}" data-nome="${c.nome}">${c.nome}</option>`; }); document.getElementById('pdvQuantidade').value=1; atualizarCarrinho(); document.getElementById('modalPdv').style.display='flex'; };
+  document.getElementById('addToCartBtn')?.addEventListener('click',()=>{ const select=document.getElementById('pdvProdutoSelect'); const produtoId=parseInt(select.value); if(!produtoId){ alert("Selecione produto"); return; } const produto=db.estoque.find(p=>p.id===produtoId); let qtd=parseInt(document.getElementById('pdvQuantidade').value)||1; if(produto.qtd<qtd){ alert(`Estoque insuficiente`); return; } cart.push({ produtoId:produto.id, nome:produto.nome, quantidade:qtd, precoVenda:produto.preco_venda, custoUnitario:produto.custo }); atualizarCarrinho(); document.getElementById('pdvQuantidade').value=1; select.value=''; });
+  function finalizarVendaComPagamento() { if(cart.length===0){ alert("Carrinho vazio"); return; } let totalVenda=0, custoTotal=0; for(let item of cart){ totalVenda+=item.quantidade*item.precoVenda; custoTotal+=item.quantidade*item.custoUnitario; } const lucro=totalVenda-custoTotal; const clienteSelect=document.getElementById('pdvCliente'); const clienteId=clienteSelect.value?parseInt(clienteSelect.value):null; const clienteNome=clienteSelect.options[clienteSelect.selectedIndex]?.getAttribute('data-nome')||''; pendingVenda={ cart:[...cart], totalVenda, custoTotal, lucro, clienteId, clienteNome }; document.getElementById('formaPagamento').value="Dinheiro"; document.getElementById('trocoDiv').style.display='none'; document.getElementById('valorRecebido').value=''; document.getElementById('trocoResultado').innerHTML=''; document.getElementById('modalPagamento').style.display='flex'; }
+  document.getElementById('finalizarVendaBtn')?.addEventListener('click', finalizarVendaComPagamento);
+  document.getElementById('formaPagamento')?.addEventListener('change',(e)=>{ if(e.target.value==='Dinheiro') document.getElementById('trocoDiv').style.display='block'; else document.getElementById('trocoDiv').style.display='none'; });
+  document.getElementById('valorRecebido')?.addEventListener('input',()=>{ const recebido=parseFloat(document.getElementById('valorRecebido').value)||0; const total=pendingVenda?.totalVenda||0; const troco=recebido-total; if(troco>=0) document.getElementById('trocoResultado').innerHTML=`Troco: R$ ${troco.toFixed(2)}`; else document.getElementById('trocoResultado').innerHTML=`Falta: R$ ${Math.abs(troco).toFixed(2)}`; });
+  document.getElementById('confirmarPagamentoBtn')?.addEventListener('click',()=>{ if(!pendingVenda) return; const forma=document.getElementById('formaPagamento').value; if(forma==='Dinheiro'){ const recebido=parseFloat(document.getElementById('valorRecebido').value)||0; if(recebido<pendingVenda.totalVenda){ alert("Valor recebido insuficiente!"); return; } } for(let item of pendingVenda.cart){ const prod=db.estoque.find(p=>p.id===item.produtoId); if(prod) prod.qtd-=item.quantidade; } const venda={ id:Date.now(), data:new Date().toISOString().slice(0,10), clienteId:pendingVenda.clienteId, clienteNome:pendingVenda.clienteNome, itens:pendingVenda.cart.map(i=>({nome:i.nome, qtd:i.quantidade, preco:i.precoVenda, custo:i.custoUnitario})), valorTotal:pendingVenda.totalVenda, custoTotal:pendingVenda.custoTotal, lucro:pendingVenda.lucro, formaPagamento:forma }; db.vendas.push(venda); db.fluxo.push({ id:Date.now(), tipo:"entrada", desc:`Venda PDV #${venda.id} - ${forma}`, valor:pendingVenda.totalVenda, data:venda.data }); salvarDados(); document.getElementById('modalPagamento').style.display='none'; document.getElementById('modalPdv').style.display='none'; cart=[]; pendingVenda=null; alert(`Venda finalizada! Total: R$ ${venda.valorTotal.toFixed(2)}\nLucro: R$ ${venda.lucro.toFixed(2)}\nPagamento: ${forma}`); if(currentPage==='pdv') renderConteudo(); else renderConteudo(); });
+  document.getElementById('cancelarPagamentoBtn')?.addEventListener('click',()=>{ document.getElementById('modalPagamento').style.display='none'; pendingVenda=null; });
+  document.getElementById('cancelPdvBtn')?.addEventListener('click',()=>document.getElementById('modalPdv').style.display='none');
+
+  // ========== GERAR OS A PARTIR DE VENDA ==========
+  let vendaParaOsId=null;
+  window.abrirGerarOsVenda = (vendaId) => { vendaParaOsId=vendaId; const venda=db.vendas.find(v=>v.id===vendaId); if(!venda) return; const select=document.getElementById('osClienteVenda'); select.innerHTML='<option value="">Selecione</option>'; db.clientes.forEach(c=>{ select.innerHTML+=`<option value="${c.id}" ${venda.clienteId&&venda.clienteId==c.id?'selected':''}>${c.nome}</option>`; }); document.getElementById('osValorVenda').value=venda.valorTotal; document.getElementById('vendaIdOs').innerText=vendaId; document.getElementById('modalGerarOsVenda').style.display='flex'; };
+  document.getElementById('confirmGerarOsBtn')?.addEventListener('click',()=>{ const clienteId=parseInt(document.getElementById('osClienteVenda').value); if(!clienteId){ alert("Selecione um cliente"); return; } const valor=parseFloat(document.getElementById('osValorVenda').value)||0; const novaOs={ id:Date.now(), clienteId, data:new Date().toISOString().slice(0,10), status:"Aberta", valor, checklist:Object.fromEntries(checklistItems.map(i=>[i,false])), garantiaEspecifica:"", aceiteGarantia:false }; db.ordens.push(novaOs); salvarDados(); alert(`OS #${novaOs.id} criada!`); document.getElementById('modalGerarOsVenda').style.display='none'; if(currentPage==='relatorios'||currentPage==='pdv') renderConteudo(); });
+  document.getElementById('cancelGerarOsBtn')?.addEventListener('click',()=>document.getElementById('modalGerarOsVenda').style.display='none');
+
+  // ========== CRUD CLIENTES, PRODUTOS, FLUXO, USUÁRIOS ==========
+  window.novoCliente = () => { let nome=prompt("Nome"); if(!nome) return; db.clientes.push({ id:Date.now(), nome, telefone:prompt("Telefone"), email:prompt("Email"), endereco:prompt("Endereço"), cpf:prompt("CPF") }); salvarDados(); renderConteudo(); };
+  window.editarCliente = (id) => { let c=db.clientes.find(c=>c.id===id); if(c){ c.nome=prompt("Nome",c.nome)||c.nome; c.telefone=prompt("Telefone",c.telefone); c.email=prompt("Email",c.email); c.endereco=prompt("Endereço",c.endereco); c.cpf=prompt("CPF",c.cpf); salvarDados(); renderConteudo(); } };
+  window.excluirCliente = (id) => { if(confirm("Excluir?")){ db.clientes=db.clientes.filter(c=>c.id!==id); salvarDados(); renderConteudo(); } };
+  window.novoProduto = () => { let nome=prompt("Nome"); if(!nome) return; let custo=parseFloat(prompt("Custo (R$)"))||0; let preco_venda=parseFloat(prompt("Preço Venda (R$)"))||0; db.estoque.push({ id:Date.now(), nome, qtd:parseInt(prompt("Quantidade"))||0, custo, preco_venda }); salvarDados(); renderConteudo(); };
+  window.editarProduto = (id) => { let p=db.estoque.find(p=>p.id===id); if(p){ p.nome=prompt("Nome",p.nome)||p.nome; p.qtd=parseInt(prompt("Quantidade",p.qtd))||0; p.custo=parseFloat(prompt("Custo",p.custo))||0; p.preco_venda=parseFloat(prompt("Preço Venda",p.preco_venda))||0; salvarDados(); renderConteudo(); } };
+  window.excluirProduto = (id) => { if(confirm("Excluir?")){ db.estoque=db.estoque.filter(e=>e.id!==id); salvarDados(); renderConteudo(); } };
+  window.novoLancamento = () => { let tipo=prompt("Tipo (entrada/saida)"); if(tipo!=='entrada'&&tipo!=='saida') return; db.fluxo.push({ id:Date.now(), tipo, desc:prompt("Descrição"), valor:parseFloat(prompt("Valor"))||0, data:new Date().toISOString().slice(0,10) }); salvarDados(); renderConteudo(); };
+  window.excluirLancamento = (id) => { db.fluxo=db.fluxo.filter(f=>f.id!==id); salvarDados(); renderConteudo(); };
+  window.abrirModalUser = (user=null) => { if(user){ document.getElementById('modalUserTitle').innerText='Editar Usuário'; document.getElementById('userId').value=user.id; document.getElementById('userLogin').value=user.login; document.getElementById('userPass').value=''; document.getElementById('userPerfil').value=user.perfil; } else { document.getElementById('modalUserTitle').innerText='Novo Usuário'; document.getElementById('userId').value=''; document.getElementById('userLogin').value=''; document.getElementById('userPass').value=''; document.getElementById('userPerfil').value='tecnico'; } document.getElementById('modalUser').style.display='flex'; };
+  window.editarUser = (id) => { let u=db.usuarios.find(u=>u.id===id); if(u) abrirModalUser(u); };
+  function salvarUser() { let id=document.getElementById('userId').value; let login=document.getElementById('userLogin').value.trim(); let senha=document.getElementById('userPass').value; let perfil=document.getElementById('userPerfil').value; if(!login) return alert("Login obrigatório"); if(!id&&!senha) return alert("Senha obrigatória"); if(id){ let idx=db.usuarios.findIndex(u=>u.id==id); if(idx!==-1){ db.usuarios[idx].login=login; if(senha) db.usuarios[idx].senha=senha; db.usuarios[idx].perfil=perfil; } } else { db.usuarios.push({ id:Date.now(), login, senha, perfil }); } salvarDados(); document.getElementById('modalUser').style.display='none'; if(currentPage==='usuarios') renderConteudo(); }
+  window.excluirUser = (id) => { if(id==currentUser.id) return alert("Não pode excluir a si mesmo"); if(confirm("Excluir?")){ db.usuarios=db.usuarios.filter(u=>u.id!==id); salvarDados(); if(currentPage==='usuarios') renderConteudo(); } };
+
+  // ========== LOGIN ==========
+  function fazerLogin() { let login=document.getElementById('loginUser').value.trim(); let senha=document.getElementById('loginPass').value; let user=db.usuarios.find(u=>u.login===login&&u.senha===senha); if(user){ currentUser=user; document.getElementById('loginScreen').style.display='none'; document.getElementById('app').style.display='block'; renderMenu(); renderConteudo(); } else alert("Usuário ou senha inválidos"); }
+  window.logout = () => { currentUser=null; document.getElementById('loginScreen').style.display='flex'; document.getElementById('app').style.display='none'; };
+
+  window.onload = () => { 
+    carregarDados(); 
+    document.getElementById('loginBtn').onclick=fazerLogin; 
+    document.getElementById('logoutBtn').onclick=()=>logout(); 
+    document.getElementById('saveOsBtn').onclick=salvarOs; 
+    document.getElementById('cancelOsBtn').onclick=()=>document.getElementById('modalOs').style.display='none'; 
+    document.getElementById('saveUserBtn').onclick=salvarUser; 
+    document.getElementById('cancelUserBtn').onclick=()=>document.getElementById('modalUser').style.display='none'; 
+    document.getElementById('salvarConfigEmpresaBtn')?.addEventListener('click',salvarConfigEmpresa); 
+    document.getElementById('cancelConfigEmpresaBtn')?.addEventListener('click',()=>document.getElementById('modalConfigEmpresa').style.display='none');
+    document.getElementById('btnVoltar').onclick = voltarDashboard;
+    window.onclick=(e)=>{ 
+      if(e.target===document.getElementById('modalOs')) document.getElementById('modalOs').style.display='none'; 
+      if(e.target===document.getElementById('modalUser')) document.getElementById('modalUser').style.display='none'; 
+      if(e.target===document.getElementById('modalPdv')) document.getElementById('modalPdv').style.display='none'; 
+      if(e.target===document.getElementById('modalImpressaoOs')) document.getElementById('modalImpressaoOs').style.display='none'; 
+      if(e.target===document.getElementById('modalImpressaoVenda')) document.getElementById('modalImpressaoVenda').style.display='none'; 
+      if(e.target===document.getElementById('modalGerarOsVenda')) document.getElementById('modalGerarOsVenda').style.display='none'; 
+      if(e.target===document.getElementById('modalPagamento')) document.getElementById('modalPagamento').style.display='none'; 
+      if(e.target===document.getElementById('modalConfigEmpresa')) document.getElementById('modalConfigEmpresa').style.display='none'; 
+    }; 
+  };
+</script>
+</body>
+</html>
